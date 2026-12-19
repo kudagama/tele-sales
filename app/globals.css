@@ -135,3 +135,5 @@ th{position:relative}
   .recent tbody td:last-child,.list-panel tbody td:last-child{position:absolute;right:13px;top:15px}
   .customer strong{overflow-wrap:anywhere}
 }
+.referrer-meta,.credit-meta{display:block;font-size:10px;line-height:1.5;color:var(--muted);margin-top:3px}
+.credit-meta{color:#10885b;font-weight:650}
