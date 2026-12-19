@@ -11,7 +11,7 @@ export const USERS = [
   {id:'tl-01',name:'Demo Team Leader',initials:'TL',role:'Team Leader'},
   {id:'mg-01',name:'Demo Manager',initials:'MG',role:'Manager'},
 ] as const;
-export type User = typeof USERS[number];
+export type User = {id:string;name:string;initials:string;role:Role};
 export type History = {at:string; actor:string; action:string; note?:string};
 export type Referral = {
   id:string; name:string; phone:string; product:Product; interest:string; callback:string; notes:string;
@@ -24,7 +24,7 @@ export type Update = {status:Status;assignedTo:string|null;note:string;followupA
 export const OFFICERS = USERS.filter(u=>u.role==='Contact Center Officer');
 export const isOfficer = (u:User) => u.role==='Contact Center Officer';
 export const isClosed = (s:Status) => ['Converted','Not Interested','Invalid / Duplicate'].includes(s);
-export const userName = (id:string|null) => USERS.find(u=>u.id===id)?.name ?? 'Unassigned';
+export const userName = (id:string|null,directory:readonly User[]=USERS) => id?(directory.find(u=>u.id===id)?.name??id):'Unassigned';
 export const normalizePhone = (p:string) => p.replace(/[\s()-]/g,'').replace(/^\+94/,'0');
 export const isManager = (u:User) => u.role==='Team Leader'||u.role==='Manager';
 export const canCreate = (u:User) => isOfficer(u);
@@ -51,7 +51,7 @@ export function claimReferral(s:State,u:User,id:string,now=new Date().toISOStrin
   const next:Referral={...r,assignedTo:u.id,status:'Assigned',updatedAt:now,history:[{at:now,actor:u.id,action:'Claimed referral for Tele-Sales'},...r.history]};
   return {...s,referrals:s.referrals.map(x=>x.id===id?next:x)};
 }
-export function createReferral(s:State,u:User,input:NewReferral,now=new Date().toISOString()):State {
+export function createReferral(s:State,u:User,input:NewReferral,now=new Date().toISOString(),generatedId?:string):State {
   if(!canCreate(u)) throw Error('Only referral creators can submit referrals.');
   const name=input.name.trim(),phone=normalizePhone(input.phone);
   if(!name||name.length>100||!/^0\d{9}$/.test(phone)) throw Error('Enter a customer name and valid 10-digit local number.');
@@ -59,16 +59,16 @@ export function createReferral(s:State,u:User,input:NewReferral,now=new Date().t
   if(!input.consent) throw Error('Customer callback consent is required.');
   if(s.optOut.includes(phone)) throw Error('This customer has opted out of sales calls.');
   if(s.referrals.some(r=>r.phone===phone&&!isClosed(r.status)&&(r.product===input.product||r.product==='Both'||input.product==='Both'))) throw Error('An active referral already exists for this customer and product.');
-  const id='RMS-'+String(Math.max(1000,...s.referrals.map(r=>Number(r.id.split('-')[1])||0))+1).padStart(4,'0');
+  const id=generatedId??('RMS-'+String(Math.max(1000,...s.referrals.map(r=>Number(r.id.split('-')[1])||0))+1).padStart(4,'0'));
   const referral:Referral = {id,name,phone,product:input.product,interest:input.interest,callback:input.callback,notes:input.notes.trim().slice(0,600),consentAt:now,createdAt:now,updatedAt:now,createdBy:u.id,assignedTo:null,status:'New Referral',followupAt:null,saleReference:null,convertedBy:null,convertedAt:null,history:[{at:now,actor:u.id,action:'Referral created',note:'Callback consent recorded.'}]};
   return {...s,referrals:[referral,...s.referrals]};
 }
-export function updateReferral(s:State,u:User,id:string,update:Update,now=new Date().toISOString()):State{
+export function updateReferral(s:State,u:User,id:string,update:Update,now=new Date().toISOString(),directory:readonly User[]=USERS):State{
   const r=s.referrals.find(x=>x.id===id);
   if(!r||!canUpdate(r,u)) throw Error('You do not have permission to edit this referral.');
   if(!nextStatuses(r,u).includes(update.status)) throw Error('Invalid status transition.');
   const assignedTo=u.role==='Team Leader'?update.assignedTo:r.assignedTo;
-  if(assignedTo&&!OFFICERS.some(a=>a.id===assignedTo)) throw Error('Choose a valid Contact Center Officer.');
+  if(assignedTo&&!directory.some(a=>isOfficer(a)&&a.id===assignedTo)) throw Error('Choose a valid Contact Center Officer.');
   const status=update.status==='New Referral'&&assignedTo?'Assigned':update.status;
   if(!assignedTo&&status!=='New Referral'&&status!=='Invalid / Duplicate') throw Error('Assign or claim the referral first.');
   if(status==='New Referral'&&assignedTo) throw Error('Assigned referrals must have Assigned status.');
@@ -82,9 +82,9 @@ export function updateReferral(s:State,u:User,id:string,update:Update,now=new Da
   const note=update.note.trim().slice(0,600);
   if(!note&&assignedTo===r.assignedTo&&status!==r.status) throw Error('Add a short outcome note.');
   const actions:string[]=[];
-  if(assignedTo!==r.assignedTo) actions.push('Assigned to '+userName(assignedTo));
+  if(assignedTo!==r.assignedTo) actions.push('Assigned to '+userName(assignedTo,directory));
   if(status!==r.status) actions.push(r.status+' → '+status);
-  if(status==='Converted') actions.push('Sale credited to '+userName(u.id));
+  if(status==='Converted') actions.push('Sale credited to '+userName(u.id,directory));
   if(update.optOut) actions.push('Customer opted out');
   const updated:Referral={...r,assignedTo,status,updatedAt:now,followupAt:status==='Follow-up'?update.followupAt!:null,saleReference:status==='Converted'?update.saleReference!.trim():null,convertedBy:status==='Converted'?u.id:null,convertedAt:status==='Converted'?now:null,history:[{at:now,actor:u.id,action:actions.join(' · ')||'Referral updated',note},...r.history]};
   const optOut=update.optOut?[...new Set([...s.optOut,r.phone])]:s.optOut;
@@ -116,10 +116,10 @@ export const metrics = (rows:Referral[]) => {
 };
 export const formatDate=(v:string)=>new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Colombo'}).format(new Date(v));
 export const formatTime=(v:string)=>new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Colombo'}).format(new Date(v));
-export function toCSV(rows:Referral[]){
+export function toCSV(rows:Referral[],directory:readonly User[]=USERS){
   // Protect spreadsheets from formula injection from user-entered fields.
   const escape=(x:unknown)=>{let s=String(x??'');if(/^[\s]*[=+\-@]|^[\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
-  return [['Referral ID','Customer','Phone','Product','Status','Referred by','Handling officer','Created','Follow-up','Sale credited to','Converted at','Sale reference'],...rows.map(r=>[r.id,r.name,r.phone,r.product,r.status,userName(r.createdBy),userName(r.assignedTo),r.createdAt,r.followupAt,r.convertedBy?userName(r.convertedBy):'',r.convertedAt,r.saleReference])].map(row=>row.map(escape).join(',')).join('\r\n');
+  return [['Referral ID','Customer','Phone','Product','Status','Referred by','Handling officer','Created','Follow-up','Sale credited to','Converted at','Sale reference'],...rows.map(r=>[r.id,r.name,r.phone,r.product,r.status,userName(r.createdBy,directory),userName(r.assignedTo,directory),r.createdAt,r.followupAt,r.convertedBy?userName(r.convertedBy,directory):'',r.convertedAt,r.saleReference])].map(row=>row.map(escape).join(',')).join('\r\n');
 }
 
 export const migrateUserId = (id:string|null) => id==='ts-01'?'cc-03':id==='ts-02'?'cc-04':id;

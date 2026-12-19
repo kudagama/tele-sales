@@ -137,3 +137,10 @@ th{position:relative}
 }
 .referrer-meta,.credit-meta{display:block;font-size:10px;line-height:1.5;color:var(--muted);margin-top:3px}
 .credit-meta{color:#10885b;font-weight:650}
+.signout{width:100%;margin-top:12px;color:#6b7890;justify-content:flex-start}
+.login-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}
+.login-hero{padding:42px 55px;display:flex;flex-direction:column;background:radial-gradient(circle at 90% 0%,#3869dc77,transparent 55%),linear-gradient(158deg,#172b55,#123675 65%,#115d73);color:#fff;min-height:100vh}
+.login-brand strong,.login-brand strong span{color:#fff}.login-brand small{color:#b5c8e8}
+.login-story{max-width:550px;margin:auto 0}.login-story .eyebrow{color:#9fbaf1}.login-story h1{font-size:clamp(38px,5vw,74px);letter-spacing:-2.5px;line-height:1.08}.login-story em{font-style:normal;color:#85deb8}.login-story p{font-size:16px;color:#cbd9ef;line-height:1.7;max-width:490px;margin:22px 0 32px}.login-features{display:flex;flex-direction:column;gap:17px;color:#e2edfb}.login-features span{display:flex;align-items:center;gap:12px}.login-features svg{width:20px;color:#7bdcba}.login-foot{color:#9fb5d5;font-size:12px}
+.login-card-side{display:grid;place-items:center;padding:36px}.login-card{width:min(100%,430px);display:grid;gap:16px}.login-card h1{font-size:30px;line-height:1.2}.login-card>p{color:var(--muted);line-height:1.65}.login-icon{width:52px;height:52px;background:#eaf1ff;border-radius:14px;color:var(--blue);display:grid;place-items:center}.auth-form{display:grid;gap:16px;margin-top:8px}.auth-submit{width:100%;min-height:46px;justify-content:center}.auth-note{display:flex;gap:7px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin-top:8px}
+@media(max-width:760px){.login-shell{grid-template-columns:1fr}.login-hero{min-height:0;padding:25px 23px}.login-brand{padding-bottom:16px}.login-story h1{font-size:35px;letter-spacing:-1px}.login-story p{font-size:13px;margin:13px 0 4px}.login-features,.login-foot{display:none}.login-card-side{padding:27px 20px 40px}.login-card h1{font-size:26px}.top-actions .demo-pill{font-size:9px;padding:5px 7px}}
