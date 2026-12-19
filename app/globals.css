@@ -120,3 +120,18 @@ select{max-width:100%}
 @media(max-width:1220px){.sidebar{width:220px;padding:22px 14px 17px}.main{margin-left:220px;width:calc(100% - 220px)}.content{padding:27px 23px 0}.topbar{padding:0 23px}.stats-grid{gap:12px}.stat-card{padding:14px}.pipeline-top{gap:12px;padding:8px 14px 15px}.donut{width:112px;height:112px}.donut>div{width:86px;height:86px}.pipeline-legend{font-size:10.5px}.bar-group{grid-template-columns:63px 1fr}.dashboard-grid{gap:12px}}
 @media(max-width:980px){.sidebar{transform:translateX(-100%);transition:transform .22s;width:247px}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0;width:100%}.menu-toggle{display:grid}.mobile-overlay{display:block;position:fixed;inset:0;z-index:19;background:#10214077;border:0}.dashboard-grid{grid-template-columns:1fr 1fr}.content{padding:24px 20px 0}.topbar{padding:0 20px}}
 @media(max-width:690px){.topbar{height:59px;padding:0 12px}.breadcrumb{gap:4px;font-size:12px}.breadcrumb>span,.breadcrumb>svg{display:none}.top-actions{gap:7px}.top-avatar{display:none}.content{padding:20px 13px 0}.page-intro{align-items:flex-start;flex-direction:column;margin-bottom:18px;gap:13px}h1{font-size:27px}.new-btn{width:100%}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}.stat-card{padding:13px}.stat-card>strong{font-size:26px}.dashboard-grid,.guide-grid{grid-template-columns:1fr;gap:15px}.dashboard-grid{margin-bottom:15px}.panel-header{padding:16px 13px}.panel-header p{font-size:11px}.panel-header h2{font-size:15px}.pipeline-top{padding:10px 25px 18px;gap:26px}.donut{width:130px;height:130px}.donut>div{width:100px;height:100px}.pipeline-legend{font-size:12px}.bar-chart{padding-left:13px;padding-right:13px}.filters{padding:0 13px 13px;flex-wrap:wrap;gap:8px}.search{width:100%;flex-basis:100%}.filter-select{flex:1}.filter-select select{width:100%}.filters>select{flex:1}.filters select{font-size:11px;padding:9px}.secondary{padding:8px 10px;font-size:12px}.modal-header,.modal-body,.modal-footer{padding:16px}.form-grid{grid-template-columns:1fr}.option{padding:10px 6px}.option .product-tag{font-size:10px}.detail-grid{gap:12px}.footer{font-size:10px;flex-wrap:wrap}.guide-banner{align-items:flex-start;padding:15px}.guide-banner h2{font-size:15px}.toast{left:12px;right:12px;bottom:12px;font-size:12px}.notification-panel{width:245px;right:-7px}}
+
+/* Keep visually hidden table labels within their containing cell. */
+th{position:relative}
+@media(max-width:690px){
+  .recent table,.list-panel table,.recent tbody,.list-panel tbody{display:block;width:100%;white-space:normal}
+  .recent thead,.list-panel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .recent tbody tr,.list-panel tbody tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:15px 13px;border-top:1px solid var(--line)}
+  .recent tbody td,.list-panel tbody td{display:block;padding:0;border:0;min-width:0}
+  .recent tbody td:first-child,.list-panel tbody td:first-child{grid-column:1/-1;padding-right:38px}
+  .recent tbody td:nth-child(3),.list-panel tbody td:nth-child(3){justify-self:end}
+  .recent tbody td:nth-child(4),.list-panel tbody td:nth-child(4){font-size:11px;color:var(--muted)}
+  .recent tbody td:nth-child(5),.list-panel tbody td:nth-child(5){font-size:11px;text-align:right}
+  .recent tbody td:last-child,.list-panel tbody td:last-child{position:absolute;right:13px;top:15px}
+  .customer strong{overflow-wrap:anywhere}
+}
